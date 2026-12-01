@@ -1,7 +1,7 @@
 // ============================================================
 // ⭐ SW MAINTENANCE MODE
 // ============================================================
-const MAINTENANCE_MODE = false; // <<< UBAH KE false SAAT NORMAL
+const MAINTENANCE_MODE = true; // <<< UBAH KE false SAAT NORMAL
 const CACHE_VERSION = 'cufintek-shell-v3-maintenance'; // ⭐ bump setiap deploy
 
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
