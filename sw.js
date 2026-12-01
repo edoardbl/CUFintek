@@ -1,4 +1,11 @@
-const CACHE_VERSION = 'cufintek-shell-v2';
+// ============================================
+// ⭐ SW MAINTENANCE MODE
+// Ubah MAINTENANCE_MODE menjadi false saat aplikasi normal.
+// JANGAN lupa bump CACHE_VERSION setiap kali deploy.
+// ============================================
+const MAINTENANCE_MODE = true; // <<< UBAH KE false SAAT NORMAL
+
+const CACHE_VERSION = 'cufintek-shell-v3-maintenance'; // ⭐ bump versi
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -45,11 +52,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirstWithCacheFallback(request, cacheName, timeoutMs = 3500) {
+async function networkFirstWithCacheFallback(request, cacheName, timeoutMs = 3500, ignoreSearch = true) {
   const cache = await caches.open(cacheName);
   const cached =
-    (await cache.match(request, { ignoreSearch: true })) ||
-    (await caches.match(request, { ignoreSearch: true }));
+    (await cache.match(request, { ignoreSearch })) ||
+    (await caches.match(request, { ignoreSearch }));
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -108,6 +115,58 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // ============================================
+  // ⭐ SAAT MAINTENANCE: paksa semua request
+  // navigasi & HTML mengarah ke index.html
+  // (yang berisi overlay maintenance).
+  // ============================================
+  if (MAINTENANCE_MODE) {
+    // Navigasi halaman -> selalu ambil index.html dari cache/jaringan
+    if (request.mode === 'navigate') {
+      event.respondWith(
+        (async () => {
+          const cache = await caches.open(STATIC_CACHE);
+          // selalu coba jaringan dulu (index.html baru berisi maintenance)
+          try {
+            const fresh = await fetch(request);
+            if (fresh && fresh.ok) {
+              await cache.put('./index.html', fresh.clone());
+              return fresh;
+            }
+          } catch (e) {}
+          // fallback ke cache index.html
+          return (
+            (await cache.match('./index.html', { ignoreSearch: true })) ||
+            (await caches.match('./index.html', { ignoreSearch: true })) ||
+            new Response(
+              '<h1>Aplikasi Sedang Maintenance</h1>',
+              { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+            )
+          );
+        })()
+      );
+      return;
+    }
+
+    // config.json saat maintenance: jangan fallback ke cache lama,
+    // selalu ambil jaringan tanpa ignoreSearch
+    if (url.pathname.endsWith('/config.json')) {
+      event.respondWith(
+        networkFirstWithCacheFallback(request, RUNTIME_CACHE, 2500, false)
+      );
+      return;
+    }
+
+    // Aset lain (JS, CSS, view) -> tetap cache-first
+    // tapi tidak mengganggu karena overlay maintenance menutupi layar
+    event.respondWith(cacheFirstWithBackgroundUpdate(request, STATIC_CACHE));
+    return;
+  }
+
+  // ============================================
+  // ⭐ MODE NORMAL (MAINTENANCE_MODE = false)
+  // ============================================
+
   // 1. Navigasi halaman -> coba jaringan, jika gagal buka index.html dari cache
   if (request.mode === 'navigate') {
     event.respondWith(
@@ -129,7 +188,7 @@ self.addEventListener('fetch', (event) => {
 
   // 2. config.json -> utamakan jaringan dengan timeout, fallback ke cache (abaikan ?nocache=...)
   if (url.pathname.endsWith('/config.json')) {
-    event.respondWith(networkFirstWithCacheFallback(request, RUNTIME_CACHE, 3500));
+    event.respondWith(networkFirstWithCacheFallback(request, RUNTIME_CACHE, 3500, true));
     return;
   }
 
