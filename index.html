@@ -33,146 +33,154 @@
         .iframe-cutter { position: absolute; width: 100%; height: 100%; top: -5px; overflow: hidden; }
         iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
 
-        /* [OFFLINE_MODE_DISABLED] Style top menu & panel mode offline dinonaktifkan sementara
-        #offlineStatusBar {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 999990;
-            background: #3b0000;
-            color: #FFD700;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 7px 12px;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-        }
-        #offlineStatusText {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .status-bar-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        #offlineStatusBar button {
-            background: #FFD700;
-            color: #4a0000;
-            border: none;
-            border-radius: 6px;
-            padding: 4px 9px;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-        #offlineStatusBar button.btn-menu-mini {
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
-            border: 1px solid rgba(255, 215, 0, 0.45);
-        }
-
-        #offlineFallbackPanel {
-            display: none;
+        /* ============================================
+           ⭐ STYLE MAINTENANCE (BAGIAN YANG DIUBAH)
+           Overlay ini akan menutupi seluruh aplikasi
+           selama masa maintenance.
+           ============================================ */
+        #maintenanceOverlay {
             position: fixed;
             inset: 0;
-            z-index: 999995;
+            z-index: 9999999;
             background: linear-gradient(145deg, #8B0000 0%, #4a0000 100%);
             color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 24px 18px;
             box-sizing: border-box;
             overflow-y: auto;
-            align-items: center;
-            justify-content: center;
         }
-        .offline-card {
+        .maintenance-card {
             width: 100%;
             max-width: 420px;
             background: rgba(20, 0, 0, 0.65);
             border: 1.5px solid rgba(255, 215, 0, 0.45);
             border-radius: 16px;
-            padding: 20px;
+            padding: 28px 22px;
             box-shadow: 0 12px 32px rgba(0,0,0,0.45);
             text-align: center;
+            animation: fadeInCard 0.4s ease;
         }
-        .offline-badge {
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .maintenance-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px auto;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.14);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            animation: pulseIcon 1.8s ease-in-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,215,0,0.35); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+        }
+        .maintenance-badge {
             display: inline-block;
             background: rgba(255, 215, 0, 0.16);
             color: #FFD700;
             border: 1px solid rgba(255, 215, 0, 0.4);
             border-radius: 999px;
-            padding: 4px 12px;
+            padding: 4px 14px;
             font-size: 11px;
             font-weight: 700;
-            margin-bottom: 12px;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
         }
-        .offline-title {
-            font-size: 18px;
+        .maintenance-title {
+            font-size: 20px;
             font-weight: 700;
-            margin: 0 0 8px 0;
+            margin: 0 0 10px 0;
+            line-height: 1.3;
         }
-        .offline-desc {
-            font-size: 13px;
-            line-height: 1.5;
+        .maintenance-desc {
+            font-size: 13.5px;
+            line-height: 1.6;
             color: rgba(255,255,255,0.88);
-            margin: 0 0 16px 0;
+            margin: 0 0 18px 0;
         }
-        .offline-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .offline-menu-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .btn-gold {
-            background: #FFD700;
-            color: #4a0000;
-            border: none;
+        .maintenance-info {
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px dashed rgba(255, 215, 0, 0.35);
             border-radius: 10px;
-            padding: 12px 12px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
+            padding: 12px 14px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: rgba(255,255,255,0.82);
+            margin-bottom: 18px;
+            text-align: left;
         }
-        .btn-outline {
-            background: rgba(255,255,255,0.08);
-            color: #ffffff;
-            border: 1px solid rgba(255,255,255,0.28);
-            border-radius: 10px;
-            padding: 11px 12px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
+        .maintenance-info b { color: #FFD700; }
+        .maintenance-progress {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            overflow: hidden;
+            margin-bottom: 8px;
         }
-        .offline-meta {
-            margin-top: 14px;
-            font-size: 11.5px;
-            color: rgba(255,255,255,0.72);
-            line-height: 1.45;
+        .maintenance-progress-bar {
+            height: 100%;
+            width: 40%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #FFD700, #ffb300);
+            animation: progressMove 2.2s ease-in-out infinite;
         }
-        */
+        @keyframes progressMove {
+            0% { margin-left: -40%; }
+            100% { margin-left: 100%; }
+        }
+        .maintenance-foot {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 6px;
+        }
     </style>
 </head>
 <body>
-    <!-- [OFFLINE_MODE_DISABLED] Top menu mode offline dihilangkan sementara
-    <div id="offlineStatusBar">
-        <span id="offlineStatusText">Mode Offline — Menggunakan data lokal</span>
-        <div class="status-bar-actions">
-            <button type="button" class="btn-menu-mini" id="btnBarTagihan">Tagihan</button>
-            <button type="button" class="btn-menu-mini" id="btnBarKunjungan">Kunjungan</button>
-            <button type="button" id="btnRetryBar">Coba Online</button>
+    <!-- ============================================
+         ⭐ MAINTENANCE OVERLAY (BAGIAN YANG DIUBAH)
+         Blok ini yang membuat aplikasi menampilkan
+         pesan maintenance.
+         
+         >>> CARA MENGAKTIFKAN KEMBALI APLIKASI: <<<
+         Hapus / beri komentar pada seluruh elemen
+         <div id="maintenanceOverlay"> ... </div> di bawah ini,
+         ATAU ubah variabel MAINTENANCE_MODE menjadi false
+         di dalam <script> (lihat penanda di bagian JS).
+         ============================================ -->
+    <div id="maintenanceOverlay">
+        <div class="maintenance-card">
+            <div class="maintenance-icon">🛠️</div>
+            <div class="maintenance-badge">SEDANG DALAM PERBAIKAN</div>
+            <h2 class="maintenance-title">Aplikasi Sedang Maintenance</h2>
+            <p class="maintenance-desc">
+                Mohon maaf atas ketidaknyamanannya. Saat ini sistem
+                <b>Aplikasi Penagihan TP Saluampak</b> sedang dalam proses
+                pemeliharaan dan peningkatan layanan.
+            </p>
+            <div class="maintenance-info">
+                <b>Informasi:</b><br>
+                • Aplikasi tidak dapat diakses untuk sementara waktu.<br>
+                • Seluruh data Anda tetap aman dan tidak hilang.<br>
+                • Silakan coba kembali beberapa saat lagi.
+            </div>
+            <div class="maintenance-progress">
+                <div class="maintenance-progress-bar"></div>
+            </div>
+            <div class="maintenance-foot">Terima kasih atas pengertian Anda 🙏</div>
         </div>
     </div>
-    -->
+    <!-- ============================================
+         ⭐ AKHIR MAINTENANCE OVERLAY
+         ============================================ -->
 
     <div class="iframe-container">
         <div class="iframe-cutter">
@@ -185,36 +193,22 @@
         </div>
     </div>
 
-    <!-- [OFFLINE_MODE_DISABLED] Panel pesan mode offline dihilangkan sementara
-    <div id="offlineFallbackPanel">
-        <div class="offline-card">
-            <div class="offline-badge">TIDAK ADA SINYAL / OFFLINE</div>
-            <h2 class="offline-title">Aplikasi Berjalan di Mode Offline</h2>
-            <p class="offline-desc">
-                Koneksi ke server Google Apps Script belum tersedia di lokasi ini. Anda dapat langsung membuka menu offline yang tersimpan di perangkat.
-            </p>
-            <div class="offline-actions">
-                <div class="offline-menu-grid">
-                    <button type="button" class="btn-gold" id="btnOpenTagihan">Buka Tagihan</button>
-                    <button type="button" class="btn-gold" id="btnOpenKunjungan">Buka Kunjungan</button>
-                </div>
-                <button type="button" class="btn-outline" id="btnOpenOfflineMode">Masuk ke Mode Offline</button>
-                <button type="button" class="btn-outline" id="btnRetryConnect">Coba Hubungkan Lagi</button>
-            </div>
-            <div class="offline-meta" id="offlineCacheInfo"></div>
-        </div>
-    </div>
-    -->
-
 <script>
+    // ============================================
+    // ⭐ KONFIGURASI MAINTENANCE (BAGIAN YANG DIUBAH)
+    // ============================================
+    // Ubah nilai MAINTENANCE_MODE menjadi false untuk
+    // mengaktifkan aplikasi kembali (online normal).
+    // Ketika false, overlay maintenance akan disembunyikan
+    // dan iframe akan memuat aplikasi seperti biasa.
+    // ============================================
+    var MAINTENANCE_MODE = true; // <<< UBAH KE false SAAT SUDAH NORMAL
+
     // ============================================
     // ⭐ KONFIGURASI DINAMIS (ANTI-GANTI URL & AUTO-UPDATE)
     // ============================================
     var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz4g5AqGHcJ2-u0Tq3zPyG91e28zgWAilcVj6jYq-J-EPdsjApRN3E_35H-NCKWTmtB/exec';
     var CONFIG_CACHE_KEY = 'CUF_CONFIG_CACHE';
-    // [OFFLINE_MODE_DISABLED] Key penyimpanan mode offline
-    // var OFFLINE_MODE_KEY = 'CUF_OFFLINE_ACTIVE';
-    // var LAST_OFFLINE_VIEW_KEY = 'CUF_LAST_OFFLINE_VIEW';
 
     var savedConfig = null;
     try {
@@ -226,11 +220,7 @@
     var CURRENT_APP_VERSION = localStorage.getItem('CUF_APP_VERSION') || (savedConfig && savedConfig.appVersion) || '';
     var _lastLoadTime = 0;
     var _iframeLoadTimer = null;
-    // [OFFLINE_MODE_DISABLED] Variabel status & timer mode offline
-    // var _retryTimer = null;
     var _iframeLoadedOk = false;
-    // var _isOfflineFallbackShown = false;
-    // var _currentLocalView = '';
     var STALE_TIMEOUT_MS = 30 * 60 * 1000;
     var IFRAME_TIMEOUT_MS = 7000;
 
@@ -238,35 +228,13 @@
         return typeof navigator !== 'undefined' && navigator.onLine !== false;
     }
 
-    // [OFFLINE_MODE_DISABLED] Indikator top bar mode offline
-    function updateOfflineIndicator() {
-        // var bar = document.getElementById('offlineStatusBar');
-        // if (bar) bar.style.display = 'none';
-    }
-
     function removeParentLoading() {
         var ov = document.getElementById('parentLoadingOverlay');
         if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
     }
 
-    // [OFFLINE_MODE_DISABLED] Tampilkan panel fallback offline
-    function showOfflineFallback(/* reasonText */) {
-        removeParentLoading();
-        // var panel = document.getElementById('offlineFallbackPanel');
-        // if (panel) panel.style.display = 'none';
-    }
-
-    // [OFFLINE_MODE_DISABLED] Sembunyikan panel fallback offline
     function hideOfflineFallback() {
-        // var panel = document.getElementById('offlineFallbackPanel');
-        // if (panel) panel.style.display = 'none';
-    }
-
-    // [OFFLINE_MODE_DISABLED] Buka halaman lokal Tagihan / Kunjungan
-    function openLocalView(/* viewFile */) {
-        // var f = document.getElementById('appIframe');
-        // if (!f) return;
-        // f.src = './' + viewFile;
+        // placeholder (mode offline dinonaktifkan)
     }
 
     function buildFreshGasUrl(baseUrl) {
@@ -274,7 +242,7 @@
         return u + (u.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
     }
 
-    function loadIframeFresh(baseUrl /*, forceOfflineIfFail */) {
+    function loadIframeFresh(baseUrl) {
         var f = document.getElementById('appIframe');
         if (!f) return;
 
@@ -282,12 +250,6 @@
             clearTimeout(_iframeLoadTimer);
             _iframeLoadTimer = null;
         }
-
-        // [OFFLINE_MODE_DISABLED] Lewati pengalihan ke panel mode offline saat offline
-        // if (!isBrowserOnline() && (forceOfflineIfFail || !_iframeLoadedOk)) {
-        //     showOfflineFallback('Tidak ada sinyal — Mode Offline aktif');
-        //     return;
-        // }
 
         _lastLoadTime = Date.now();
         _iframeLoadedOk = false;
@@ -327,10 +289,7 @@
     }
 
     async function initAppWithConfig(isResumeCheck) {
-        updateOfflineIndicator();
-
         if (isResumeCheck && !isBrowserOnline()) {
-            updateOfflineIndicator();
             return;
         }
 
@@ -352,18 +311,33 @@
                 setTimeout(function () {
                     removeParentLoading();
                     hideOfflineFallback();
-                    loadIframeFresh(ACTIVE_GAS_URL, false);
+                    loadIframeFresh(ACTIVE_GAS_URL);
                 }, 600);
                 return;
             }
         }
 
         if (!isResumeCheck) {
-            loadIframeFresh(ACTIVE_GAS_URL, false);
+            loadIframeFresh(ACTIVE_GAS_URL);
         }
     }
 
     window.addEventListener('DOMContentLoaded', function () {
+        // ============================================
+        // ⭐ CEK MAINTENANCE (BAGIAN YANG DIUBAH)
+        // Jika MAINTENANCE_MODE === true, jangan muat
+        // iframe sama sekali — tampilkan overlay saja.
+        // Jika false, sembunyikan overlay dan lanjut load.
+        // ============================================
+        var maintenanceEl = document.getElementById('maintenanceOverlay');
+        if (MAINTENANCE_MODE) {
+            if (maintenanceEl) maintenanceEl.style.display = 'flex';
+            // Hentikan eksekusi, aplikasi tidak dimuat
+            return;
+        } else {
+            if (maintenanceEl) maintenanceEl.style.display = 'none';
+        }
+
         var iframeEl = document.getElementById('appIframe');
         if (iframeEl) {
             iframeEl.addEventListener('load', function () {
@@ -382,71 +356,15 @@
             });
         }
 
-        /* [OFFLINE_MODE_DISABLED] Event listener tombol-tombol menu offline
-        var elOpenTagihan = document.getElementById('btnOpenTagihan');
-        if (elOpenTagihan) elOpenTagihan.addEventListener('click', function () { openLocalView('View_Tagihan.html'); });
-
-        var elOpenKunjungan = document.getElementById('btnOpenKunjungan');
-        if (elOpenKunjungan) elOpenKunjungan.addEventListener('click', function () { openLocalView('View_Kunjungan.html'); });
-
-        var elBarTagihan = document.getElementById('btnBarTagihan');
-        if (elBarTagihan) elBarTagihan.addEventListener('click', function () { openLocalView('View_Tagihan.html'); });
-
-        var elBarKunjungan = document.getElementById('btnBarKunjungan');
-        if (elBarKunjungan) elBarKunjungan.addEventListener('click', function () { openLocalView('View_Kunjungan.html'); });
-
-        var elOpenOfflineMode = document.getElementById('btnOpenOfflineMode');
-        if (elOpenOfflineMode) {
-            elOpenOfflineMode.addEventListener('click', function () {
-                var lastView = '';
-                try { lastView = localStorage.getItem(LAST_OFFLINE_VIEW_KEY) || ''; } catch (e) {}
-                openLocalView(lastView || 'View_Tagihan.html');
-                var f = document.getElementById('appIframe');
-                if (f && f.contentWindow) {
-                    f.contentWindow.postMessage({ action: 'cuf_enter_offline_mode' }, '*');
-                }
-            });
-        }
-
-        function retryConnectionAction() {
-            if (!isBrowserOnline()) return;
-            hideOfflineFallback();
-            tampilkanLoadingParent('Mencoba menghubungkan ke server...');
-            initAppWithConfig(false).finally(function () {
-                if (_retryTimer) clearTimeout(_retryTimer);
-                _retryTimer = setTimeout(function () {
-                    removeParentLoading();
-                }, 1500);
-            });
-        }
-
-        var elRetryConnect = document.getElementById('btnRetryConnect');
-        if (elRetryConnect) elRetryConnect.addEventListener('click', retryConnectionAction);
-
-        var elRetryBar = document.getElementById('btnRetryBar');
-        if (elRetryBar) elRetryBar.addEventListener('click', retryConnectionAction);
-        */
-
-        window.addEventListener('offline', function () {
-            updateOfflineIndicator();
-            // [OFFLINE_MODE_DISABLED] Kirim status offline ke iframe & tampilkan panel offline
-            // var f = document.getElementById('appIframe');
-            // if (f && f.contentWindow) {
-            //     f.contentWindow.postMessage({ action: 'cuf_network_status', online: false }, '*');
-            // }
-            // if (!_iframeLoadedOk) {
-            //     showOfflineFallback('Koneksi terputus — Mode Offline aktif');
-            // }
-        });
+        window.addEventListener('offline', function () {});
 
         window.addEventListener('online', function () {
-            updateOfflineIndicator();
             var f = document.getElementById('appIframe');
             if (f && f.contentWindow) {
                 f.contentWindow.postMessage({ action: 'cuf_network_status', online: true }, '*');
             }
             if (!_iframeLoadedOk) {
-                loadIframeFresh(ACTIVE_GAS_URL, false);
+                loadIframeFresh(ACTIVE_GAS_URL);
             }
         });
 
@@ -454,8 +372,8 @@
     });
 
     document.addEventListener('visibilitychange', async function () {
+        if (MAINTENANCE_MODE) return; // ⭐ skip saat maintenance
         if (document.visibilityState !== 'visible') return;
-        updateOfflineIndicator();
 
         if (!isBrowserOnline()) {
             return;
@@ -467,16 +385,17 @@
             tampilkanLoadingParent('Menyegarkan sesi aplikasi...');
             setTimeout(function () {
                 removeParentLoading();
-                loadIframeFresh(ACTIVE_GAS_URL, false);
+                loadIframeFresh(ACTIVE_GAS_URL);
             }, 500);
         }
     });
 
     // ============================================
-    // ⭐ SERVICE WORKER (AUTO-RELOAD SAAT ADA UPDATE)
+    // ⭐ SERVICE WORKER
     // ============================================
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
+            // ⭐ saat maintenance, cukup daftarkan SW tanpa reload
             navigator.serviceWorker.register('./sw.js')
                 .then(function (reg) {
                     console.log('SW didaftarkan:', reg.scope);
@@ -488,6 +407,7 @@
 
             var refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (MAINTENANCE_MODE) return; // ⭐ jangan reload saat maintenance
                 if (refreshing) return;
                 refreshing = true;
                 window.location.reload();
@@ -603,8 +523,8 @@
             }
             prosesKeluarAplikasi();
         } else if (d.action === 'reload_iframe_only' || d.action === 'check_update_manual') {
+            if (MAINTENANCE_MODE) return; // ⭐ skip saat maintenance
             if (!isBrowserOnline()) {
-                // [OFFLINE_MODE_DISABLED] showOfflineFallback('Tidak ada koneksi internet untuk cek pembaruan');
                 return;
             }
             tampilkanLoadingParent('Mengecek & memuat versi terbaru aplikasi...');
@@ -620,7 +540,7 @@
                 setTimeout(function () {
                     removeParentLoading();
                     hideOfflineFallback();
-                    loadIframeFresh(ACTIVE_GAS_URL, false);
+                    loadIframeFresh(ACTIVE_GAS_URL);
                 }, 500);
             });
         }
