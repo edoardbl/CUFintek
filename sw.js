@@ -1,11 +1,16 @@
 // ============================================================
-// ⭐ SW MAINTENANCE MODE
+// CUFintek — Service Worker (cangkang aplikasi GitHub Pages)
+// ------------------------------------------------------------
+// - Hanya menyimpan file milik GitHub Pages (index, ikon, manifest).
+// - Halaman aplikasi dari Google Apps Script (iframe) TIDAK bisa
+//   di-cache oleh SW (beda domain); mode offline di dalam aplikasi
+//   ditangani oleh aplikasi itu sendiri (IndexedDB + antrean).
+// - Mode maintenance diatur dari config.json, bukan dari file ini.
+// - Naikkan CACHE_VERSION bila daftar aset di bawah berubah.
 // ============================================================
-const MAINTENANCE_MODE = true; // <<< UBAH KE false SAAT NORMAL
-const CACHE_VERSION = 'cufintek-shell-v3-maintenance'; // ⭐ bump setiap deploy
-
-const STATIC_CACHE = `${CACHE_VERSION}-static`;
-const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
+const CACHE_VERSION = 'cufintek-shell-v4';
+const STATIC_CACHE = CACHE_VERSION + '-static';
+const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -16,157 +21,97 @@ const APP_SHELL_ASSETS = [
   './favicon-96x96.png',
   './favicon.svg',
   './apple-touch-icon.png',
-  './app.js',
-  './View_Tagihan.html',
-  './View_Kunjungan.html'
+  './web-app-manifest-192x192.png',
+  './web-app-manifest-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then(async (cache) => {
-      await Promise.all(
-        APP_SHELL_ASSETS.map(async (asset) => {
-          try {
-            await cache.add(asset);
-          } catch (err) {
-            console.warn('Lewati aset gagal pre-cache:', asset, err);
-          }
-        })
-      );
-      await self.skipWaiting();
-    })
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    await Promise.all(APP_SHELL_ASSETS.map(async (asset) => {
+      try {
+        await cache.add(new Request(asset, { cache: 'reload' }));
+      } catch (err) {
+        console.warn('Lewati aset gagal pre-cache:', asset, err);
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== STATIC_CACHE && key !== RUNTIME_CACHE)
-          .map((key) => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((k) => k !== STATIC_CACHE && k !== RUNTIME_CACHE)
+      .map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-async function networkFirstWithCacheFallback(request, cacheName, timeoutMs = 3500, ignoreSearch = true) {
-  const cache = await caches.open(cacheName);
-  const cached =
-    (await cache.match(request, { ignoreSearch })) ||
-    (await caches.match(request, { ignoreSearch }));
-
+function fetchDenganBatasWaktu(request, ms) {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
+  return fetch(request, { cache: 'no-store', signal: controller ? controller.signal : undefined })
+    .finally(() => { if (timer) clearTimeout(timer); });
+}
 
+// Jaringan dulu (dengan batas waktu), jatuh ke cache bila gagal.
+async function networkFirst(request, cacheKey, cacheName, ms) {
+  const cache = await caches.open(cacheName);
   try {
-    const networkResponse = await fetch(request, {
-      signal: controller ? controller.signal : undefined
-    });
-    if (timer) clearTimeout(timer);
-
-    if (networkResponse && networkResponse.ok) {
-      await cache.put(request, networkResponse.clone());
-    }
-    return networkResponse;
+    const res = await fetchDenganBatasWaktu(request, ms);
+    if (res && res.ok) await cache.put(cacheKey, res.clone());
+    return res;
   } catch (err) {
-    if (timer) clearTimeout(timer);
+    const cached = (await cache.match(cacheKey, { ignoreSearch: true })) ||
+                   (await caches.match(cacheKey, { ignoreSearch: true }));
     if (cached) return cached;
-    return new Response(JSON.stringify({ offline: true }), {
-      status: 503,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' }
-    });
+    throw err;
   }
 }
 
-async function cacheFirstWithBackgroundUpdate(request, cacheName) {
-  const cache = await caches.open(cacheName);
+// Cache dulu, perbarui di latar belakang.
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(STATIC_CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
-
-  const fetchPromise = fetch(request)
-    .then(async (response) => {
-      if (response && response.ok) {
-        await cache.put(request, response.clone());
-      }
-      return response;
-    })
-    .catch(() => null);
-
-  if (cached) {
-    return cached;
-  }
-
-  const networkResponse = await fetchPromise;
-  if (networkResponse) return networkResponse;
-
-  return new Response('Offline - aset belum tersedia di cache.', {
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+  const network = fetch(request).then(async (res) => {
+    if (res && res.ok) await cache.put(request, res.clone());
+    return res;
+  }).catch(() => null);
+  if (cached) return cached;
+  const res = await network;
+  return res || new Response('Offline - aset belum tersedia.', {
+    status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
   });
 }
 
 self.addEventListener('fetch', (event) => {
-  const { request } = event;
+  const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return;     // GAS, CDN, dll: tidak disentuh
+  if (url.searchParams.has('ping')) return;            // cek koneksi asli dari index.html
 
-  // ============================================
-  // ⭐ MODE MAINTENANCE
-  // ============================================
-  if (MAINTENANCE_MODE) {
-    if (request.mode === 'navigate') {
-      event.respondWith((async () => {
-        const cache = await caches.open(STATIC_CACHE);
-        try {
-          const fresh = await fetch(request);
-          if (fresh && fresh.ok) {
-            await cache.put('./index.html', fresh.clone());
-            return fresh;
-          }
-        } catch (e) {}
-        return (
-          (await cache.match('./index.html', { ignoreSearch: true })) ||
-          (await caches.match('./index.html', { ignoreSearch: true })) ||
-          new Response('<h1>Aplikasi Sedang Maintenance</h1>', {
-            headers: { 'Content-Type': 'text/html; charset=utf-8' }
-          })
-        );
-      })());
-      return;
-    }
-
-    if (url.pathname.endsWith('/config.json')) {
-      event.respondWith(networkFirstWithCacheFallback(request, RUNTIME_CACHE, 2500, false));
-      return;
-    }
-
-    event.respondWith(cacheFirstWithBackgroundUpdate(request, STATIC_CACHE));
-    return;
-  }
-
-  // ============================================
-  // ⭐ MODE NORMAL
-  // ============================================
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => {
-      const cachedIndex =
-        (await caches.match('./index.html', { ignoreSearch: true })) ||
-        (await caches.match('./', { ignoreSearch: true }));
-      return cachedIndex || new Response('Offline - halaman belum tersimpan.', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
-    }));
+    event.respondWith(
+      networkFirst(request, './index.html', STATIC_CACHE, 4000).catch(() =>
+        new Response('<h3 style="font-family:sans-serif">Offline — halaman belum tersimpan di perangkat.</h3>', {
+          status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        }))
+    );
     return;
   }
 
   if (url.pathname.endsWith('/config.json')) {
-    event.respondWith(networkFirstWithCacheFallback(request, RUNTIME_CACHE, 3500, true));
+    event.respondWith(
+      networkFirst(request, './config.json', RUNTIME_CACHE, 3500).catch(() =>
+        new Response(JSON.stringify({ offline: true }), {
+          status: 503, headers: { 'Content-Type': 'application/json; charset=utf-8' }
+        }))
+    );
     return;
   }
 
-  event.respondWith(cacheFirstWithBackgroundUpdate(request, STATIC_CACHE));
+  event.respondWith(staleWhileRevalidate(request));
 });
