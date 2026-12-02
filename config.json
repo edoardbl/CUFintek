@@ -1,5 +1,6 @@
 {
-  "gasUrl": "https://script.google.com/macros/s/AKfycbyWfFHaQkThrgf6bU3DbPQ-fOGmNbb-JuCXM6NtAfj6ApelEihibOvAsEDFA-c2KOf7/exec",
-  "appVersion": "2026.11.21.31",
-  "pesanUpdate": "Offline"
+  "gasUrl": "https://script.google.com/macros/s/AKfycbxFM6rIjUSBlAtSV4t37PXgAwbncx2q0-mLo4_pfgSdcPe06_3xYGsvDeUt_oU5CUalBg/exec",
+  "appVersion": "2026.12.02.13",
+  "maintenance": true,
+  "pesanMaintenance": "Saat ini sistem sedang dalam proses pemeliharaan dan peningkatan layanan."
 }
