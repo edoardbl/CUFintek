@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>UJI MULTI - Aplikasi Penagihan TP Saluampak</title>
+
+    <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="shortcut icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Aplikasi Penagihan TP Saluampak" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Penagihan TP Saluampak">
+    <meta name="apple-mobile-web-app-title" content="Penagihan TP Saluampak">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#a60000">
+
+    <style>
+        body, html {
+            margin: 0; padding: 0; height: 100%; height: 100dvh;
+            overflow: hidden; background-color: #8B0000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .iframe-container { position: relative; width: 100%; height: 100%; overflow: hidden; }
+        .iframe-cutter { position: absolute; width: 100%; height: 100%; top: -5px; overflow: hidden; }
+        iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        /* ============================================
+           ⭐ STYLE MAINTENANCE
+           ============================================ */
+        #maintenanceOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999999;
+            background: linear-gradient(145deg, #8B0000 0%, #4a0000 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 18px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .maintenance-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(20, 0, 0, 0.65);
+            border: 1.5px solid rgba(255, 215, 0, 0.45);
+            border-radius: 16px;
+            padding: 28px 22px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+            text-align: center;
+            animation: fadeInCard 0.4s ease;
+        }
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .maintenance-icon {
+            width: 72px; height: 72px;
+            margin: 0 auto 16px auto;
+            border-radius: 50%;
+            background: rgba(255, 215, 0, 0.14);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 36px;
+            animation: pulseIcon 1.8s ease-in-out infinite;
+        }
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,215,0,0.35); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+        }
+        .maintenance-badge {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.16);
+            color: #FFD700;
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 11px; font-weight: 700;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+        }
+        .maintenance-title {
+            font-size: 20px; font-weight: 700;
+            margin: 0 0 10px 0; line-height: 1.3;
+        }
+        .maintenance-desc {
+            font-size: 13.5px; line-height: 1.6;
+            color: rgba(255,255,255,0.88);
+            margin: 0 0 18px 0;
+        }
+        .maintenance-info {
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px dashed rgba(255, 215, 0, 0.35);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 12px; line-height: 1.55;
+            color: rgba(255,255,255,0.82);
+            margin-bottom: 18px; text-align: left;
+        }
+        .maintenance-info b { color: #FFD700; }
+        .maintenance-progress {
+            height: 6px; border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            overflow: hidden; margin-bottom: 8px;
+        }
+        .maintenance-progress-bar {
+            height: 100%; width: 40%; border-radius: 999px;
+            background: linear-gradient(90deg, #FFD700, #ffb300);
+            animation: progressMove 2.2s ease-in-out infinite;
+        }
+        @keyframes progressMove {
+            0% { margin-left: -40%; }
+            100% { margin-left: 100%; }
+        }
+        .maintenance-foot {
+            font-size: 11px; color: rgba(255,255,255,0.6);
+            margin-top: 6px;
+        }
+
+        /* ============================================
+           ⭐ LAYAR OFFLINE / GAGAL MEMUAT
+           ============================================ */
+        #offlineOverlay {
+            position: fixed; inset: 0; z-index: 9999998;
+            background: linear-gradient(145deg, #8B0000 0%, #4a0000 100%);
+            color: #fff; display: none; align-items: center; justify-content: center;
+            padding: 24px 18px; box-sizing: border-box; overflow-y: auto;
+        }
+        #offlineOverlay .maintenance-icon { animation: none; }
+        .btn-coba {
+            display: inline-block; margin-top: 4px; padding: 11px 22px;
+            background: #FFD700; color: #4a0000; border: none; border-radius: 10px;
+            font-weight: 800; font-size: 14px; cursor: pointer;
+        }
+        .btn-coba:disabled { opacity: .6; cursor: default; }
+        #infoUpdate {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            z-index: 1000001; display: none; align-items: center; gap: 10px;
+            background: linear-gradient(135deg,#8B0000,#5C0000); color: #fff;
+            border: 2px solid #FFD700; border-radius: 12px; padding: 10px 12px 10px 16px;
+            font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+            max-width: 92vw;
+        }
+        #infoUpdate button {
+            background: #FFD700; color: #4a0000; border: none; border-radius: 8px;
+            padding: 7px 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+        }
+        #infoUpdate .tutup { background: transparent; color: #fff; padding: 4px 6px; }
+        #hintLambat {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            z-index: 1000000; display: none; align-items: center; gap: 10px;
+            background: rgba(20,0,0,.85); color: #fff; border: 1px solid rgba(255,215,0,.5);
+            border-radius: 12px; padding: 10px 14px; font-size: 12.5px; max-width: 92vw;
+        }
+        #hintLambat button { background:#FFD700; color:#4a0000; border:none; border-radius:8px; padding:6px 10px; font-weight:800; cursor:pointer; }
+    </style>
+</head>
+<body>
+    <div style="position:fixed;left:6px;bottom:6px;z-index:2147483647;background:#b00020;color:#fff;font:600 11px sans-serif;padding:3px 8px;border-radius:10px;opacity:.85;pointer-events:none">MODE UJI · VERSI MULTI</div>
+
+    <!-- ⭐ OVERLAY MAINTENANCE (diatur dari config.json: "maintenance": true/false) -->
+    <div id="maintenanceOverlay" style="display:none;">
+        <div class="maintenance-card">
+            <div class="maintenance-icon">🛠️</div>
+            <div class="maintenance-badge">SEDANG DALAM PERBAIKAN</div>
+            <h2 class="maintenance-title">Aplikasi Sedang Maintenance</h2>
+            <p class="maintenance-desc" id="maintenanceDesc">
+                Mohon maaf atas ketidaknyamanannya. Saat ini sistem
+                <b>Aplikasi Penagihan TP Saluampak</b> sedang dalam proses
+                pemeliharaan dan peningkatan layanan.
+            </p>
+            <div class="maintenance-info">
+                <b>Informasi:</b><br>
+                • Aplikasi tidak dapat diakses untuk sementara waktu.<br>
+                • Seluruh data Anda tetap aman dan tidak hilang.<br>
+                • Silakan coba kembali beberapa saat lagi.
+            </div>
+            <div class="maintenance-progress">
+                <div class="maintenance-progress-bar"></div>
+            </div>
+            <div class="maintenance-foot">Terima kasih atas pengertian Anda 🙏</div>
+        </div>
+    </div>
+
+    <!-- ⭐ OVERLAY OFFLINE / GAGAL MEMUAT -->
+    <div id="offlineOverlay">
+        <div class="maintenance-card">
+            <div class="maintenance-icon">📡</div>
+            <div class="maintenance-badge" id="offlineBadge">TIDAK ADA KONEKSI</div>
+            <h2 class="maintenance-title" id="offlineJudul">Tidak Ada Koneksi Internet</h2>
+            <p class="maintenance-desc" id="offlinePesan">
+                Aplikasi memerlukan sinyal internet untuk dibuka.
+            </p>
+            <div class="maintenance-info">
+                <b>Tips:</b><br>
+                • Data kunjungan yang sudah tersimpan di HP <b>tidak hilang</b> dan akan terkirim otomatis saat aplikasi terbuka kembali dengan sinyal.<br>
+                • Buka aplikasi saat ada sinyal sebelum ke lapangan, lalu biarkan tetap terbuka — input kunjungan tetap bisa dilakukan walau sinyal hilang.
+            </div>
+            <button type="button" class="btn-coba" id="btnCobaLagi" onclick="cobaMuatLagi()">🔄 Coba Lagi</button>
+            <div class="maintenance-foot" id="offlineFoot">Akan mencoba otomatis saat sinyal kembali.</div>
+        </div>
+    </div>
+
+    <div id="infoUpdate">
+        <span>✨ Versi baru tersedia</span>
+        <button type="button" onclick="terapkanUpdate()">Perbarui</button>
+        <button type="button" class="tutup" onclick="sembunyikanInfoUpdate()">✕</button>
+    </div>
+
+    <div id="hintLambat">
+        <span>Koneksi lambat, aplikasi masih dimuat…</span>
+        <button type="button" onclick="cobaMuatLagi()">Muat ulang</button>
+    </div>
+
+    <div class="iframe-container">
+        <div class="iframe-cutter">
+            <iframe
+                id="appIframe"
+                src="about:blank"
+                allow="geolocation *; clipboard-read *; clipboard-write *; camera *; microphone *; contacts-picker*"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-clipboard-read allow-clipboard-write allow-top-navigation">
+            </iframe>
+        </div>
+    </div>
+
+<script>
+    // ============================================================
+    // ⭐ KONFIGURASI
+    // ------------------------------------------------------------
+    // Semua pengaturan (alamat GAS, versi, maintenance) ada di
+    // config.json. Ubah config.json saja — file ini tidak perlu
+    // diedit untuk menyalakan/mematikan maintenance.
+    // Uji saat maintenance: buka dengan ?uji=1
+    // ============================================================
+    var DEFAULT_CONFIG = {
+        gasUrl: 'https://script.google.com/macros/s/AKfycbyOubXINYFssBvCvtlbfdEWAbv6uTSxC7MlNDoeVxMwlqrrCwyIoCgqa_MtBOJ98CKw/exec',
+        appVersion: '',
+        maintenance: false
+    };
+    // HALAMAN UJI VERSI MULTI: memuat alamat multi, config disimpan terpisah, tanpa service worker.
+    var CONFIG_CACHE_KEY = 'CUF_CONFIG_UJI_MULTI';
+    var GAS_UJI_MULTI = 'https://script.google.com/macros/s/AKfycbyOubXINYFssBvCvtlbfdEWAbv6uTSxC7MlNDoeVxMwlqrrCwyIoCgqa_MtBOJ98CKw/exec';
+    var MODE_UJI = /[?&]uji=1\b/.test(location.search);
+
+    var STALE_TIMEOUT_MS = 30 * 60 * 1000;   // segarkan iframe bila aplikasi tertidur > 30 menit
+    var HINT_LAMBAT_MS = 20000;              // tampilkan "koneksi lambat" setelah 20 dtk
+    var BATAS_SIAP_MS = 45000;               // anggap gagal memuat setelah 45 dtk
+
+    var cfgAktif = bacaConfigTersimpan();
+    var _lastLoadTime = 0;
+    var _iframeLoadedOk = false;   // iframe sudah memuat halaman GAS
+    var _appSiap = false;          // aplikasi GAS mengirim sinyal 'cuf_app_ready'
+    var _timerHint = null, _timerGagal = null, _timerAutoCoba = null;
+    var _versiTertunda = null;
+
+    function bacaConfigTersimpan() {
+        try {
+            var raw = localStorage.getItem(CONFIG_CACHE_KEY);
+            if (raw) {
+                var c = JSON.parse(raw);
+                if (c && c.gasUrl) return c;
+            }
+        } catch (e) {}
+        return DEFAULT_CONFIG;
+    }
+
+    function simpanConfig(c) {
+        try { localStorage.setItem(CONFIG_CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+    }
+
+    function $(id) { return document.getElementById(id); }
+
+    // Cek koneksi sungguhan (navigator.onLine sering "bohong" saat sinyal lemah)
+    function cekKoneksi(ms) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(false);
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function() { controller.abort(); }, ms || 5000) : null;
+        return fetch('config.json?ping=' + Date.now(), {
+            cache: 'no-store', signal: controller ? controller.signal : undefined
+        }).then(function(r) {
+            if (timer) clearTimeout(timer);
+            return !!(r && r.ok);
+        }).catch(function() {
+            if (timer) clearTimeout(timer);
+            return false;
+        });
+    }
+
+    // Ambil config.json terbaru (langsung dari jaringan), fallback ke yang tersimpan
+    function ambilConfig() {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = controller ? setTimeout(function() { controller.abort(); }, 5000) : null;
+        return fetch('config.json?ping=' + Date.now(), {
+            cache: 'no-store', signal: controller ? controller.signal : undefined
+        }).then(function(r) {
+            if (timer) clearTimeout(timer);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function(c) {
+            if (c && c.gasUrl) {
+                c = Object.assign({}, c, { gasUrl: GAS_UJI_MULTI, maintenance: false });
+                cfgAktif = c;
+                simpanConfig(c);
+            }
+            return { cfg: cfgAktif, online: true };
+        }).catch(function() {
+            if (timer) clearTimeout(timer);
+            return { cfg: cfgAktif, online: false };
+        });
+    }
+
+    function urlSegar(base) {
+        var u = base || cfgAktif.gasUrl || DEFAULT_CONFIG.gasUrl;
+        return u + (u.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
+    }
+
+    // ---------------- Tampilan ----------------
+    function tampilkanMaintenance(c) {
+        var el = $('maintenanceOverlay');
+        if (c && c.pesanMaintenance && $('maintenanceDesc')) $('maintenanceDesc').textContent = c.pesanMaintenance;
+        if (el) el.style.display = 'flex';
+    }
+
+    function tampilkanOffline(jenis) {
+        var el = $('offlineOverlay');
+        if (!el) return;
+        if (jenis === 'lambat') {
+            $('offlineBadge').textContent = 'GAGAL MEMUAT';
+            $('offlineJudul').textContent = 'Aplikasi Gagal Dimuat';
+            $('offlinePesan').textContent = 'Sinyal terlalu lemah atau server sedang sibuk. Coba lagi sebentar lagi.';
+        } else {
+            $('offlineBadge').textContent = 'TIDAK ADA KONEKSI';
+            $('offlineJudul').textContent = 'Tidak Ada Koneksi Internet';
+            $('offlinePesan').textContent = 'Aplikasi memerlukan sinyal internet untuk dibuka.';
+        }
+        $('btnCobaLagi').disabled = false;
+        $('btnCobaLagi').textContent = '🔄 Coba Lagi';
+        el.style.display = 'flex';
+        sembunyikanHint();
+        jadwalkanAutoCoba();
+    }
+
+    function sembunyikanOffline() {
+        var el = $('offlineOverlay');
+        if (el) el.style.display = 'none';
+        if (_timerAutoCoba) { clearInterval(_timerAutoCoba); _timerAutoCoba = null; }
+    }
+
+    function offlineTampil() {
+        var el = $('offlineOverlay');
+        return !!(el && el.style.display === 'flex');
+    }
+
+    function sembunyikanHint() {
+        var el = $('hintLambat');
+        if (el) el.style.display = 'none';
+    }
+
+    function sembunyikanInfoUpdate() {
+        var el = $('infoUpdate');
+        if (el) el.style.display = 'none';
+    }
+
+    function tampilkanInfoUpdate(versi) {
+        _versiTertunda = versi || true;
+        var el = $('infoUpdate');
+        if (el) el.style.display = 'flex';
+    }
+
+    function jadwalkanAutoCoba() {
+        if (_timerAutoCoba) return;
+        _timerAutoCoba = setInterval(function() {
+            if (!offlineTampil()) return;
+            cekKoneksi(4000).then(function(ok) { if (ok) cobaMuatLagi(); });
+        }, 15000);
+    }
+
+    // ---------------- Memuat aplikasi GAS ----------------
+    function muatIframe() {
+        var f = $('appIframe');
+        if (!f) return;
+        if (_timerHint) clearTimeout(_timerHint);
+        if (_timerGagal) clearTimeout(_timerGagal);
+        _iframeLoadedOk = false;
+        _appSiap = false;
+        _lastLoadTime = Date.now();
+        _versiTertunda = null;
+        sembunyikanInfoUpdate();
+        f.src = urlSegar(cfgAktif.gasUrl);
+
+        _timerHint = setTimeout(function() {
+            if (!_appSiap && !offlineTampil()) {
+                var h = $('hintLambat');
+                if (h) h.style.display = 'flex';
+            }
+        }, HINT_LAMBAT_MS);
+
+        _timerGagal = setTimeout(function() {
+            if (_appSiap) return;
+            cekKoneksi(5000).then(function(ok) {
+                if (_appSiap) return;
+                if (!ok) tampilkanOffline('offline');
+                // Bila koneksi ada tapi aplikasi lama sekali, biarkan iframe tetap
+                // memuat (hint "Muat ulang" tetap tampil).
+            });
+        }, BATAS_SIAP_MS);
+    }
+
+    function tandaiAppSiap() {
+        _appSiap = true;
+        _iframeLoadedOk = true;
+        if (_timerHint) { clearTimeout(_timerHint); _timerHint = null; }
+        if (_timerGagal) { clearTimeout(_timerGagal); _timerGagal = null; }
+        sembunyikanHint();
+        sembunyikanOffline();
+        removeParentLoading();
+    }
+
+    function cobaMuatLagi() {
+        var btn = $('btnCobaLagi');
+        if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa koneksi…'; }
+        sembunyikanHint();
+        ambilConfig().then(function(r) {
+            if (!r.online) {
+                tampilkanOffline('offline');
+                return;
+            }
+            if (r.cfg.maintenance && !MODE_UJI) {
+                sembunyikanOffline();
+                tampilkanMaintenance(r.cfg);
+                return;
+            }
+            sembunyikanOffline();
+            muatIframe();
+        });
+    }
+
+    function terapkanUpdate() {
+        sembunyikanInfoUpdate();
+        cekKoneksi(5000).then(function(ok) {
+            if (!ok) { tampilkanPesanSingkat('Belum ada sinyal. Pembaruan akan dicoba lagi nanti.'); tampilkanInfoUpdate(_versiTertunda); return; }
+            tampilkanLoadingParent('Memuat versi terbaru aplikasi...');
+            setTimeout(function() { removeParentLoading(); muatIframe(); }, 400);
+        });
+    }
+
+    function kirimKeApp(pesan) {
+        var f = $('appIframe');
+        if (f && f.contentWindow && _iframeLoadedOk) {
+            try { f.contentWindow.postMessage(pesan, '*'); } catch (e) {}
+        }
+    }
+
+    // ---------------- Mulai ----------------
+    window.addEventListener('DOMContentLoaded', function() {
+        // Service worker dengan alamat tetap (tanpa ?v=Date.now()) agar tidak
+        // memasang ulang SW & me-reload halaman setiap kali dibuka.
+        if (false && 'serviceWorker' in navigator) {   // halaman uji: tidak mendaftarkan service worker
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then(function(reg) { if (navigator.onLine !== false) reg.update().catch(function(){}); })
+                .catch(function(err) { console.log('SW gagal:', err); });
+        }
+
+        var iframeEl = $('appIframe');
+        if (iframeEl) {
+            iframeEl.addEventListener('load', function() {
+                if (!iframeEl.src || iframeEl.src === 'about:blank') return;
+                _iframeLoadedOk = true;
+                // Cadangan bila aplikasi versi lama belum mengirim 'cuf_app_ready':
+                // halaman termuat + koneksi nyata ada => anggap siap.
+                setTimeout(function() {
+                    if (_appSiap) return;
+                    cekKoneksi(5000).then(function(ok) { if (ok && !_appSiap) tandaiAppSiap(); });
+                }, 4000);
+            });
+        }
+
+        // Jika maintenance menurut config tersimpan & belum ada config baru,
+        // tampilkan dulu layar maintenance agar tidak berkedip.
+        if (cfgAktif.maintenance && !MODE_UJI) tampilkanMaintenance(cfgAktif);
+
+        ambilConfig().then(function(r) {
+            var c = r.cfg;
+            if (c.maintenance && !MODE_UJI) {
+                tampilkanMaintenance(c);
+                return;
+            }
+            var m = $('maintenanceOverlay');
+            if (m) m.style.display = 'none';
+            if (!r.online) {
+                tampilkanOffline('offline');
+                return;
+            }
+            muatIframe();
+        });
+
+        window.addEventListener('online', function() {
+            kirimKeApp({ action: 'cuf_network_status', online: true });
+            if (offlineTampil()) cobaMuatLagi();
+        });
+        window.addEventListener('offline', function() {
+            kirimKeApp({ action: 'cuf_network_status', online: false });
+        });
+    });
+
+    // Saat aplikasi dibuka kembali dari latar belakang
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState !== 'visible') return;
+        if (!_iframeLoadedOk || offlineTampil()) return;
+        kirimKeApp({ action: 'cuf_app_resume' });
+
+        ambilConfig().then(function(r) {
+            if (!r.online) return; // tanpa koneksi: biarkan aplikasi yang sedang terbuka tetap berjalan
+            var c = r.cfg;
+            if (c.maintenance && !MODE_UJI) { tampilkanMaintenance(c); return; }
+
+            var tidurLama = _lastLoadTime > 0 && (Date.now() - _lastLoadTime) > STALE_TIMEOUT_MS;
+            var srcSekarang = ($('appIframe').src || '').split('?')[0];
+            var urlBerubah = c.gasUrl && srcSekarang && srcSekarang !== c.gasUrl;
+
+            if (urlBerubah || tidurLama) {
+                tampilkanLoadingParent(urlBerubah ? 'Memuat versi terbaru aplikasi...' : 'Menyegarkan sesi aplikasi...');
+                setTimeout(function() { removeParentLoading(); muatIframe(); }, 500);
+            } else if (c.appVersion && localStorage.getItem('CUF_VERSI_DIMUAT') && localStorage.getItem('CUF_VERSI_DIMUAT') !== c.appVersion) {
+                tampilkanInfoUpdate(c.appVersion);
+            }
+        });
+    });
+
+    // ============================================
+    // ⭐ LOADING OVERLAY (parent)
+    // ============================================
+    function removeParentLoading() {
+        var ov = $('parentLoadingOverlay');
+        if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    }
+
+    function tampilkanLoadingParent(pesan) {
+        if ($('parentLoadingOverlay')) return;
+        var ov = document.createElement('div');
+        ov.id = 'parentLoadingOverlay';
+        ov.style.cssText =
+            'position:fixed;top:0;left:0;right:0;bottom:0;' +
+            'background:linear-gradient(135deg,#8B0000,#A31515);' +
+            'z-index:999999;display:flex;flex-direction:column;' +
+            'align-items:center;justify-content:center;' +
+            'color:white;font-family:sans-serif;text-align:center;padding:20px;';
+        ov.innerHTML =
+            '<div style="width:60px;height:60px;border:5px solid rgba(255,215,0,0.3);' +
+            'border-top-color:#FFD700;border-radius:50%;' +
+            'animation:spin 0.8s linear infinite;margin-bottom:20px;"></div>' +
+            '<div style="font-size:16px;font-weight:bold;margin-bottom:8px;">Memuat Ulang Aplikasi...</div>' +
+            '<div style="font-size:13px;opacity:0.85;max-width:300px;line-height:1.5;">' +
+            (pesan || 'Mohon tunggu sebentar.') + '</div>';
+        if (!$('spinStyleParent')) {
+            var s = document.createElement('style');
+            s.id = 'spinStyleParent';
+            s.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+            document.head.appendChild(s);
+        }
+        document.body.appendChild(ov);
+        // Pengaman: jangan pernah menutupi aplikasi lebih dari 15 detik
+        setTimeout(removeParentLoading, 15000);
+    }
+
+    function tampilkanPesanSingkat(teks) {
+        var el = document.createElement('div');
+        el.style.cssText =
+            'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+            'background:linear-gradient(135deg,#8B0000,#5C0000);color:#fff;' +
+            'border:2px solid #FFD700;border-radius:12px;padding:10px 16px;' +
+            'z-index:1000002;font-family:sans-serif;font-size:13px;font-weight:700;' +
+            'box-shadow:0 8px 24px rgba(0,0,0,0.4);text-align:center;max-width:88vw;';
+        el.textContent = teks;
+        document.body.appendChild(el);
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+    }
+
+    // ============================================
+    // ⭐ JEMBATAN NAVIGASI BACK HP (NATIVE-LIKE)
+    // ============================================
+    var _backExitArmed = false;
+    var _backExitTimer = null;
+    var _pesanBackEl = null;
+    var _backConfirmTimer = null;
+
+    function tampilkanPesanKeluar() {
+        if (_pesanBackEl && _pesanBackEl.parentNode) _pesanBackEl.parentNode.removeChild(_pesanBackEl);
+        var overlay = document.createElement('div');
+        overlay.id = 'pesanBackFisik';
+        overlay.style.cssText =
+            'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+            'background:linear-gradient(135deg,#8B0000,#5C0000);color:#fff;' +
+            'border:2px solid #FFD700;border-radius:12px;padding:12px 18px;' +
+            'z-index:1000000;font-family:sans-serif;font-size:13px;font-weight:700;' +
+            'box-shadow:0 8px 24px rgba(0,0,0,0.4);text-align:center;max-width:88vw;';
+        overlay.innerHTML =
+            'Sudah di halaman utama (<span style="color:#FFD700;">Dashboard</span>).<br>' +
+            '<span style="font-size:11.5px;font-weight:400;opacity:0.9;">Tekan Back <b>1x lagi</b> untuk keluar aplikasi</span>';
+        document.body.appendChild(overlay);
+        _pesanBackEl = overlay;
+        if (window._pesanBackTimer) clearTimeout(window._pesanBackTimer);
+        window._pesanBackTimer = setTimeout(tutupPesanBack, 2500);
+    }
+
+    function tutupPesanBack() {
+        if (window._pesanBackTimer) { clearTimeout(window._pesanBackTimer); window._pesanBackTimer = null; }
+        if (_pesanBackEl && _pesanBackEl.parentNode) _pesanBackEl.parentNode.removeChild(_pesanBackEl);
+        _pesanBackEl = null;
+    }
+
+    function prosesKeluarAplikasi() {
+        if (_backExitArmed) {
+            if (_backExitTimer) clearTimeout(_backExitTimer);
+            _backExitArmed = false;
+            tutupPesanBack();
+            try { window.history.go(-2); } catch (e) { window.history.back(); }
+            return;
+        }
+        tampilkanPesanKeluar();
+        _backExitArmed = true;
+        _backExitTimer = setTimeout(function() { _backExitArmed = false; }, 2500);
+    }
+
+    window.addEventListener('message', function(event) {
+        var d = event.data || {};
+        if (d.action === 'cuf_app_ready') {
+            tandaiAppSiap();
+            if (cfgAktif.appVersion) {
+                try { localStorage.setItem('CUF_VERSI_DIMUAT', cfgAktif.appVersion); } catch (e) {}
+            }
+        } else if (d.action === 'cuf_back_handled') {
+            if (_backConfirmTimer) { clearTimeout(_backConfirmTimer); _backConfirmTimer = null; }
+            _backExitArmed = false;
+            tutupPesanBack();
+        } else if (d.action === 'cuf_back_at_root') {
+            if (_backConfirmTimer) { clearTimeout(_backConfirmTimer); _backConfirmTimer = null; }
+            prosesKeluarAplikasi();
+        } else if (d.action === 'reload_iframe_only' || d.action === 'check_update_manual') {
+            tampilkanLoadingParent('Mengecek & memuat versi terbaru aplikasi...');
+            ambilConfig().then(function(r) {
+                if (!r.online) {
+                    removeParentLoading();
+                    tampilkanPesanSingkat('Tidak ada koneksi internet. Coba lagi saat ada sinyal.');
+                    return;
+                }
+                if (r.cfg.maintenance && !MODE_UJI) { removeParentLoading(); tampilkanMaintenance(r.cfg); return; }
+                setTimeout(function() { removeParentLoading(); muatIframe(); }, 400);
+            });
+        }
+    });
+
+    function tanganiBackFisik() {
+        var f = $('appIframe');
+        if (f && f.contentWindow && _iframeLoadedOk && !offlineTampil()) {
+            f.contentWindow.postMessage({ action: 'cuf_android_back' }, '*');
+            if (_backConfirmTimer) clearTimeout(_backConfirmTimer);
+            _backConfirmTimer = setTimeout(function() { prosesKeluarAplikasi(); }, 250);
+        } else {
+            prosesKeluarAplikasi();
+        }
+    }
+
+    window.addEventListener('load', function() {
+        history.pushState({ view: 'guard' }, '', '');
+        window.addEventListener('popstate', function() {
+            history.pushState({ view: 'guard' }, '', '');
+            tanganiBackFisik();
+        });
+    });
+
+    window.AndroidBack = function() { tanganiBackFisik(); };
+</script>
+</body>
+</html>
