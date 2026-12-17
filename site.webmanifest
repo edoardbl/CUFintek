@@ -1,8 +1,8 @@
 {
   "id": "/CUFintek/",
-  "name": "Aplikasi Penagihan Credit Union",
-  "short_name": "Penagihan CU",
-  "description": "Aplikasi penagihan Credit Union TP Saluampak",
+  "name": "Aplikasi CUFintek",
+  "short_name": "CUFintek",
+  "description": "Aplikasi Penagihan Terpadu dan Marketing Kredit",
   "lang": "id",
   "start_url": "/CUFintek/",
   "scope": "/CUFintek/",
