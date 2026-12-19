@@ -8,7 +8,7 @@
 // - Mode maintenance diatur dari config.json, bukan dari file ini.
 // - Naikkan CACHE_VERSION bila daftar aset di bawah berubah.
 // ============================================================
-const CACHE_VERSION = 'cufintek-shell-v4';
+const CACHE_VERSION = 'cufintek-shell-v5';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
@@ -94,12 +94,21 @@ self.addEventListener('fetch', (event) => {
   if (url.searchParams.has('ping')) return;            // cek koneksi asli dari index.html
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      networkFirst(request, './index.html', STATIC_CACHE, 4000).catch(() =>
-        new Response('<h3 style="font-family:sans-serif">Offline — halaman belum tersimpan di perangkat.</h3>', {
-          status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' }
-        }))
-    );
+    // Halaman cangkang dari cache dulu (langsung tampil), diperbarui di latar belakang.
+    // Perubahan index.html terpakai pada pembukaan berikutnya.
+    event.respondWith((async () => {
+      const cache = await caches.open(STATIC_CACHE);
+      const cached = await cache.match('./index.html');
+      const segar = fetchDenganBatasWaktu(request, 8000).then(async (res) => {
+        if (res && res.ok) await cache.put('./index.html', res.clone());
+        return res;
+      }).catch(() => null);
+      if (cached) { event.waitUntil(segar); return cached; }
+      const res = await segar;
+      return res || new Response('<h3 style="font-family:sans-serif">Offline — halaman belum tersimpan di perangkat.</h3>', {
+        status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      });
+    })());
     return;
   }
 

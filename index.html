@@ -15,6 +15,11 @@
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="Aplikasi Penagihan TP Saluampak" />
     <link rel="manifest" href="site.webmanifest" />
+    <!-- Buka koneksi ke Google Apps Script sedini mungkin -->
+    <link rel="preconnect" href="https://script.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+    <link rel="dns-prefetch" href="https://script.google.com">
+    <link rel="dns-prefetch" href="https://script.googleusercontent.com">
 
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -242,9 +247,9 @@
     // Uji saat maintenance: buka dengan ?uji=1
     // ============================================================
     var DEFAULT_CONFIG = {
-        gasUrl: 'https://script.google.com/macros/s/AKfycbxFM6rIjUSBlAtSV4t37PXgAwbncx2q0-mLo4_pfgSdcPe06_3xYGsvDeUt_oU5CUalBg/exec',
+        gasUrl: 'https://script.google.com/macros/s/AKfycbyOubXINYFssBvCvtlbfdEWAbv6uTSxC7MlNDoeVxMwlqrrCwyIoCgqa_MtBOJ98CKw/exec',
         appVersion: '',
-        maintenance: true
+        maintenance: false
     };
     var CONFIG_CACHE_KEY = 'CUF_CONFIG_CACHE';
     var MODE_UJI = /[?&]uji=1\b/.test(location.search);
@@ -485,6 +490,14 @@
         // tampilkan dulu layar maintenance agar tidak berkedip.
         if (cfgAktif.maintenance && !MODE_UJI) tampilkanMaintenance(cfgAktif);
 
+        // Langsung muat aplikasi dengan alamat yang tersimpan (tanpa menunggu config.json),
+        // config.json dicek bersamaan. Hanya dimuat ulang bila alamat berubah / maintenance.
+        var urlAwal = '';
+        if (!(cfgAktif.maintenance && !MODE_UJI) && navigator.onLine !== false) {
+            urlAwal = cfgAktif.gasUrl || DEFAULT_CONFIG.gasUrl;
+            muatIframe();
+        }
+
         ambilConfig().then(function(r) {
             var c = r.cfg;
             if (c.maintenance && !MODE_UJI) {
@@ -494,10 +507,11 @@
             var m = $('maintenanceOverlay');
             if (m) m.style.display = 'none';
             if (!r.online) {
-                tampilkanOffline('offline');
+                // Iframe yang sudah berjalan dibiarkan (penjaga 45 dtk menangani bila benar-benar offline)
+                if (!urlAwal) tampilkanOffline('offline');
                 return;
             }
-            muatIframe();
+            if (!urlAwal || (c.gasUrl && c.gasUrl !== urlAwal)) muatIframe();
         });
 
         window.addEventListener('online', function() {
