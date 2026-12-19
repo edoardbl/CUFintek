@@ -8,7 +8,7 @@
 // - Mode maintenance diatur dari config.json, bukan dari file ini.
 // - Naikkan CACHE_VERSION bila daftar aset di bawah berubah.
 // ============================================================
-const CACHE_VERSION = 'cufintek-shell-v5';
+const CACHE_VERSION = 'cufintek-shell-v6';
 const STATIC_CACHE = CACHE_VERSION + '-static';
 const RUNTIME_CACHE = CACHE_VERSION + '-runtime';
 
@@ -18,6 +18,7 @@ const APP_SHELL_ASSETS = [
   './config.json',
   './site.webmanifest',
   './favicon.ico',
+  './logo-cufintek.webp',
   './favicon-96x96.png',
   './favicon.svg',
   './apple-touch-icon.png',

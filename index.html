@@ -168,9 +168,59 @@
             border-radius: 12px; padding: 10px 14px; font-size: 12.5px; max-width: 92vw;
         }
         #hintLambat button { background:#FFD700; color:#4a0000; border:none; border-radius:8px; padding:6px 10px; font-weight:800; cursor:pointer; }
+
+        /* ============================================
+           ⭐ LAYAR PEMBUKA (logo + progres) saat aplikasi dimuat
+           ============================================ */
+        #splashAwal {
+            position: fixed; inset: 0; z-index: 999998;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 35%, #A31515 0%, #8B0000 45%, #4a0000 100%);
+            color: #fff; padding: 24px; box-sizing: border-box;
+            transition: opacity .35s ease;
+        }
+        #splashAwal.hilang { opacity: 0; pointer-events: none; }
+        .splash-kartu {
+            background: #ffffff; border-radius: 20px; padding: 26px 26px 22px;
+            width: min(320px, 86vw); box-sizing: border-box; text-align: center;
+            box-shadow: 0 18px 45px rgba(0,0,0,.35); border-top: 4px solid #FFD700;
+            animation: splashMasuk .45s ease-out both;
+        }
+        .splash-kartu img { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto 18px; }
+        .splash-bar {
+            position: relative; height: 8px; border-radius: 99px; overflow: hidden;
+            background: #f1e4e4;
+        }
+        .splash-isi {
+            position: absolute; left: 0; top: 0; bottom: 0; width: 6%;
+            border-radius: 99px; background: linear-gradient(90deg, #8B0000, #D4A017, #FFD700);
+            transition: width .35s ease;
+        }
+        .splash-isi::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent);
+            transform: translateX(-100%); animation: splashKilau 1.3s ease-in-out infinite;
+        }
+        .splash-teks { margin-top: 12px; font-size: 13px; font-weight: 700; color: #7a1010; min-height: 18px; }
+        .splash-kaki { margin-top: 18px; font-size: 12px; opacity: .85; letter-spacing: .2px; text-align: center; }
+        @keyframes splashKilau { to { transform: translateX(100%); } }
+        @keyframes splashMasuk { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .splash-kartu, .splash-isi::after { animation: none; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- ⭐ LAYAR PEMBUKA: tampil sejak awal, ditutup saat aplikasi mengirim 'cuf_app_ready' -->
+    <div id="splashAwal" role="status" aria-live="polite">
+        <div class="splash-kartu">
+            <img src="logo-cufintek.webp" alt="CUFintek" width="560" height="131">
+            <div class="splash-bar"><div class="splash-isi" id="splashIsi"></div></div>
+            <div class="splash-teks" id="splashTeks">Menyiapkan aplikasi…</div>
+        </div>
+        <div class="splash-kaki">Aplikasi Penagihan Terpadu Credit Union</div>
+    </div>
 
     <!-- ⭐ OVERLAY MAINTENANCE (diatur dari config.json: "maintenance": true/false) -->
     <div id="maintenanceOverlay" style="display:none;">
@@ -265,6 +315,46 @@
     var _timerHint = null, _timerGagal = null, _timerAutoCoba = null;
     var _versiTertunda = null;
 
+    // ============================================
+    // ⭐ LAYAR PEMBUKA (progres perkiraan: naik pelan sampai 90%, penuh saat siap)
+    // ============================================
+    var _splashP = 6, _splashTimer = null, _splashMulai = Date.now();
+    function splashAda() { return !!$('splashAwal'); }
+    function splashSetel(p, teks) {
+        if (!splashAda()) return;
+        _splashP = Math.max(_splashP, Math.min(100, p));
+        var isi = $('splashIsi'); if (isi) isi.style.width = _splashP + '%';
+        if (teks && $('splashTeks')) $('splashTeks').textContent = teks;
+    }
+    function splashJalan() {
+        if (_splashTimer || !splashAda()) return;
+        _splashTimer = setInterval(function() {
+            if (!splashAda()) { clearInterval(_splashTimer); _splashTimer = null; return; }
+            var batas = _splashP < 70 ? 70 : 90;
+            splashSetel(_splashP + (batas - _splashP) * 0.06);
+            var dtk = (Date.now() - _splashMulai) / 1000;
+            if (dtk > 12 && $('splashTeks') && _splashP < 95) $('splashTeks').textContent = 'Masih memuat, mohon tunggu…';
+        }, 250);
+    }
+    function splashTutup() {
+        var el = $('splashAwal');
+        if (!el) return;
+        if (_splashTimer) { clearInterval(_splashTimer); _splashTimer = null; }
+        splashSetel(100, 'Siap');
+        setTimeout(function() {
+            el.classList.add('hilang');
+            setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+        }, 250);
+    }
+    function splashSembunyi() {
+        var el = $('splashAwal');
+        if (_splashTimer) { clearInterval(_splashTimer); _splashTimer = null; }
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    splashJalan();
+    // Pengaman: jangan menutupi aplikasi lebih dari 60 detik
+    setTimeout(splashTutup, 60000);
+
     function bacaConfigTersimpan() {
         try {
             var raw = localStorage.getItem(CONFIG_CACHE_KEY);
@@ -327,6 +417,7 @@
 
     // ---------------- Tampilan ----------------
     function tampilkanMaintenance(c) {
+        splashSembunyi();
         var el = $('maintenanceOverlay');
         if (c && c.pesanMaintenance && $('maintenanceDesc')) $('maintenanceDesc').textContent = c.pesanMaintenance;
         if (el) el.style.display = 'flex';
@@ -335,6 +426,7 @@
     function tampilkanOffline(jenis) {
         var el = $('offlineOverlay');
         if (!el) return;
+        splashSembunyi();
         if (jenis === 'lambat') {
             $('offlineBadge').textContent = 'GAGAL MEMUAT';
             $('offlineJudul').textContent = 'Aplikasi Gagal Dimuat';
@@ -398,6 +490,7 @@
         _versiTertunda = null;
         sembunyikanInfoUpdate();
         f.src = urlSegar(cfgAktif.gasUrl);
+        splashSetel(20, 'Menghubungkan ke server…');
 
         _timerHint = setTimeout(function() {
             if (!_appSiap && !offlineTampil()) {
@@ -419,6 +512,7 @@
 
     function tandaiAppSiap() {
         _appSiap = true;
+        splashTutup();
         _iframeLoadedOk = true;
         if (_timerHint) { clearTimeout(_timerHint); _timerHint = null; }
         if (_timerGagal) { clearTimeout(_timerGagal); _timerGagal = null; }
@@ -477,6 +571,7 @@
             iframeEl.addEventListener('load', function() {
                 if (!iframeEl.src || iframeEl.src === 'about:blank') return;
                 _iframeLoadedOk = true;
+                splashSetel(80, 'Membuka aplikasi…');
                 // Cadangan bila aplikasi versi lama belum mengirim 'cuf_app_ready':
                 // halaman termuat + koneksi nyata ada => anggap siap.
                 setTimeout(function() {
